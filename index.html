@@ -26,20 +26,29 @@ function applyModes(){setTimeout(()=>{try{pl.setLoop(true);pl.setShuffle(sh)}cat
 function pick(i){if(!ready)return;if(!avail(i)){cur=i;render();show(i);$('n').innerHTML+=`<br><b style=color:#ff7675>This video isn't available in your region. Use “Open in YouTube”.</b>`;return}
  unmute();const k=curList().indexOf(S[i].v);if(k>=0){pl.playVideoAt(k);return}
  loadFiltered(S[i].v)}
-function loadFiltered(startV){const ids=S.filter((x,i)=>inFilter(i)&&avail(i)).map(x=>x.v);if(!ids.length)return;
- let idx=startV?ids.indexOf(startV):0;if(idx<0)idx=0;pl.loadPlaylist(ids,idx);applyModes()}
+function loadFiltered(startV){if(!pl)return;
+ const g=$('gf').value;let vars;
+ if(!g){vars={list:PL}}
+ else{const ids=S.filter((x,i)=>inFilter(i)&&avail(i)).map(x=>x.v);if(!ids.length)return;
+  let idx=startV?ids.indexOf(startV):0;if(idx<0)idx=0;const ord=ids.slice(idx).concat(ids.slice(0,idx));
+  vars={playlist:ord.join(','),first:ord[0]}}
+ makePlayer(vars)}
 function step(d){if(!ready)return;unmute();d>0?pl.nextVideo():pl.previousVideo()}
 function sync(){let v=null;try{v=pl.getVideoData().video_id}catch(_){};if(!v)return;const i=S.findIndex(x=>x.v===v);
  if(i>=0&&i!==cur){cur=i;render();show(i)}}
-function start(){if(!apiReady||!dataLoaded||pl)return;
- pl=new YT.Player('p',{playerVars:{listType:'playlist',list:PL,autoplay:1,playsinline:1},events:{
-  onReady:e=>{ready=true;full=e.target.getPlaylist()||[];render();e.target.playVideo();applyModes();
-   setTimeout(()=>{try{if(!full.length){full=pl.getPlaylist()||[];render()}}catch(_){}},3000)},
-  onStateChange:e=>{if(!full.length){try{full=pl.getPlaylist()||[];if(full.length)render()}catch(_){}}sync()},
-  onError:e=>{setTimeout(()=>{try{pl.nextVideo()}catch(_){}},2000)}}})}
+function makePlayer(v){ready=false;try{if(pl)pl.destroy()}catch(_){}
+ $('pw').innerHTML='<div id="p"></div>';
+ const pv={autoplay:1,playsinline:1};let vid;
+ if(v.first){pv.playlist=v.playlist||v.first;vid=v.first}else{pv.listType='playlist';pv.list=v.list;if(v.index)pv.index=v.index}
+ const opts={playerVars:pv,events:{
+  onReady:e=>{ready=true;if(!full.length&&!v.first)full=e.target.getPlaylist()||[];render();e.target.playVideo();if(sh)applyModes();
+   setTimeout(()=>{try{if(!full.length&&!v.first){full=pl.getPlaylist()||[];render()}}catch(_){}},3000)},
+  onStateChange:e=>{if(!full.length&&!v.first){try{full=pl.getPlaylist()||[];if(full.length)render()}catch(_){}}sync()},
+  onError:e=>{setTimeout(()=>{try{pl.nextVideo()}catch(_){}},2000)}}};if(vid)opts.videoId=vid;pl=new YT.Player('p',opts)}
+function start(){if(!apiReady||!dataLoaded||pl)return;makePlayer({list:PL})}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('sh').onclick=function(){sh=!sh;this.textContent=sh?'Shuffle: On':'Shuffle: Off';try{pl.setShuffle(sh);pl.setLoop(true)}catch(_){}};
-$('gf').onchange=()=>{render();if(!ready)return;unmute();const keep=cur>=0&&inFilter(cur)&&avail(cur)?S[cur].v:null;loadFiltered(keep)};
+$('gf').onchange=()=>{cur=-1;render();if(!pl)return;loadFiltered(null)};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,.i,a'))return;try{if(ready&&pl.getPlayerState()!==1)pl.playVideo()}catch(_){}},{once:true});
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;start()};
 fetch('songs.json?t='+Date.now()).then(r=>r.json()).then(d=>{S=d.songs;PL=(d.playlist.match(/list=([\w-]+)/)||[])[1];
