@@ -12,32 +12,34 @@ select{background:#2d2d44}#n{color:#ddd;font-style:italic;line-height:1.5}a{colo
 <select id="gf"><option value="">All genres</option></select></div>
 <div id="upd">Loading the latest playlist…</div><h2 id="h" style="margin:0"></h2><div id="n"></div></div>
 <script>
-let S=[],PL='',cur=-1,pl=null,ready=false,sh=false,apiReady=false,ytList=[],dataLoaded=false;const L=document.getElementById('l'),$=id=>document.getElementById(id);
+let S=[],PL='',cur=-1,pl=null,ready=false,sh=false,apiReady=false,dataLoaded=false,full=[];const L=document.getElementById('l'),$=id=>document.getElementById(id);
 function inFilter(i){const g=$('gf').value;return !g||S[i].g===g}
-function ytIndex(i){return ytList.indexOf(S[i].v)}
+function curList(){try{return pl.getPlaylist()||[]}catch(_){return []}}
+function avail(i){return !full.length||full.includes(S[i].v)}
 function render(){L.innerHTML='';S.forEach((x,i)=>{if(!inFilter(i))return;const d=document.createElement('div');
-const na=ready&&ytList.length&&ytIndex(i)<0;d.className='i'+(i===cur?' on':'')+(na?' na':'');
+const na=ready&&!avail(i);d.className='i'+(i===cur?' on':'')+(na?' na':'');
 d.innerHTML=`<div class=t>${i+1}. ${x.t}${x.g?`<span class=g>${x.g}</span>`:''}</div><div class=a>${x.a}${na?' · not available in your region':''}</div>`;
 d.onclick=()=>pick(i);L.appendChild(d)});const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
 function show(i){const x=S[i];$('h').textContent=x.t+' — '+x.a;$('n').innerHTML=(x.n?'“'+x.n+'”<br>':'')+`<a href="https://youtu.be/${x.v}" target=_blank>Open in YouTube</a>`}
-function unmute(){try{pl.unMute();if(pl.getPlayerState()!==1)pl.playVideo()}catch(_){}}
-function pick(i){const k=ytIndex(i);if(!ready)return;if(k<0){cur=i;render();show(i);$('n').innerHTML+=`<br><b style=color:#ff7675>This video isn't available in your region. Use “Open in YouTube”.</b>`;return}
- unmute();pl.playVideoAt(k)}
-function step(d){if(!ready)return;unmute();const g=$('gf').value;if(!g){d>0?pl.nextVideo():pl.previousVideo();return}
- const ok=S.map((x,i)=>i).filter(i=>inFilter(i)&&ytIndex(i)>=0);if(!ok.length)return;
- if(sh){let k;do{k=ok[Math.floor(Math.random()*ok.length)]}while(ok.length>1&&k===cur);pick(k);return}
- let p=ok.indexOf(cur);p=p<0?0:(p+d+ok.length)%ok.length;pick(ok[p])}
+function unmute(){try{pl.unMute()}catch(_){}}
+function applyModes(){setTimeout(()=>{try{pl.setLoop(true);pl.setShuffle(sh)}catch(_){}},1200)}
+function pick(i){if(!ready)return;if(!avail(i)){cur=i;render();show(i);$('n').innerHTML+=`<br><b style=color:#ff7675>This video isn't available in your region. Use “Open in YouTube”.</b>`;return}
+ unmute();const k=curList().indexOf(S[i].v);if(k>=0){pl.playVideoAt(k);return}
+ loadFiltered(S[i].v)}
+function loadFiltered(startV){const ids=S.filter((x,i)=>inFilter(i)&&avail(i)).map(x=>x.v);if(!ids.length)return;
+ let idx=startV?ids.indexOf(startV):0;if(idx<0)idx=0;pl.loadPlaylist(ids,idx);applyModes()}
+function step(d){if(!ready)return;unmute();d>0?pl.nextVideo():pl.previousVideo()}
 function sync(){let v=null;try{v=pl.getVideoData().video_id}catch(_){};if(!v)return;const i=S.findIndex(x=>x.v===v);
- if(i>=0&&i!==cur){cur=i;render();show(i);if(!inFilter(i))step(1)}}
+ if(i>=0&&i!==cur){cur=i;render();show(i)}}
 function start(){if(!apiReady||!dataLoaded||pl)return;
  pl=new YT.Player('p',{playerVars:{listType:'playlist',list:PL,autoplay:1,playsinline:1},events:{
-  onReady:e=>{ready=true;try{e.target.setLoop(true)}catch(_){};ytList=e.target.getPlaylist()||[];render();e.target.playVideo();
-   setTimeout(()=>{try{ytList=pl.getPlaylist()||ytList;render();}catch(_){}},3000)},
-  onStateChange:e=>{if(!ytList.length){try{ytList=pl.getPlaylist()||[];render()}catch(_){}}sync();if(e.data===0&&$('gf').value)step(1)},
+  onReady:e=>{ready=true;full=e.target.getPlaylist()||[];render();e.target.playVideo();applyModes();
+   setTimeout(()=>{try{if(!full.length){full=pl.getPlaylist()||[];render()}}catch(_){}},3000)},
+  onStateChange:e=>{if(!full.length){try{full=pl.getPlaylist()||[];if(full.length)render()}catch(_){}}sync()},
   onError:e=>{setTimeout(()=>{try{pl.nextVideo()}catch(_){}},2000)}}})}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('sh').onclick=function(){sh=!sh;this.textContent=sh?'Shuffle: On':'Shuffle: Off';try{pl.setShuffle(sh);pl.setLoop(true)}catch(_){}};
-$('gf').onchange=()=>{render();if(cur>=0&&!inFilter(cur))step(1)};
+$('gf').onchange=()=>{render();if(!ready)return;unmute();const keep=cur>=0&&inFilter(cur)&&avail(cur)?S[cur].v:null;loadFiltered(keep)};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,.i,a'))return;try{if(ready&&pl.getPlayerState()!==1)pl.playVideo()}catch(_){}},{once:true});
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;start()};
 fetch('songs.json?t='+Date.now()).then(r=>r.json()).then(d=>{S=d.songs;PL=(d.playlist.match(/list=([\w-]+)/)||[])[1];
