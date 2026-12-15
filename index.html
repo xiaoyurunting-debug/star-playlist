@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>STAR Playlist</title><style>
+body{margin:0;font-family:system-ui,sans-serif;background:#12121c;color:#eee;display:flex;flex-wrap:wrap;min-height:100vh}
+#l{flex:1 1 320px;max-height:100vh;overflow:auto;border-right:1px solid #333}#r{flex:2 1 480px;padding:20px;display:flex;flex-direction:column;gap:12px}
+.i{padding:10px 14px;border-bottom:1px solid #222;cursor:pointer}.i:hover{background:#1f1f30}.i.on{background:#3a2f6b}
+.t{font-weight:600}.a{font-size:12px;color:#bbb}.g{font-size:11px;background:#444;border-radius:8px;padding:1px 6px;margin-left:6px}
+#p{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
+button,select{background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;margin-right:6px}
+select{background:#2d2d44}#n{color:#ddd;font-style:italic;line-height:1.5}a{color:#a29bfe}#upd{font-size:12px;color:#aaa}
+</style></head><body><div id="l"></div><div id="r"><div id="p"></div>
+<div><button onclick="go(-1)">上一首</button><button onclick="go(1)">下一首</button><button id="sh" onclick="sh=!sh;this.textContent=sh?'随机：开':'随机：关'">随机：关</button>
+<select id="gf" onchange="render()"><option value="">全部风格</option></select></div>
+<div id="upd">正在加载最新歌单…</div><h2 id="h" style="margin:0">选择一首歌开始播放</h2><div id="n"></div></div>
+<script>
+let S=[],cur=-1,pl=null,sh=false,ready=false;const L=document.getElementById('l');
+function vis(){const g=document.getElementById('gf').value;return S.map((x,i)=>i).filter(i=>!g||S[i].g===g)}
+function render(){L.innerHTML='';vis().forEach(i=>{const x=S[i];const d=document.createElement('div');d.className='i'+(i===cur?' on':'');
+d.innerHTML=`<div class=t>${i+1}. ${x.t}${x.g?`<span class=g>${x.g}</span>`:''}</div><div class=a>${x.a}</div>`;d.onclick=()=>play(i);L.appendChild(d)})}
+function play(i){const x=S[i];cur=i;render();document.getElementById('h').textContent=x.t+' — '+x.a;
+document.getElementById('n').innerHTML=(x.n?'“'+x.n+'”<br>':'')+`<a href="https://youtu.be/${x.v}" target=_blank>在 YouTube 打开</a>`;
+if(pl&&ready)pl.loadVideoById(x.v);else pl=new YT.Player('p',{videoId:x.v,playerVars:{autoplay:1,origin:location.origin},events:{onReady:()=>ready=true,onStateChange:e=>{if(e.data===0)go(1)},onError:e=>{document.getElementById('n').innerHTML+=`<br><b style=color:#ff7675>这首歌无法在此播放（错误 ${e.data}，可能是地区或版权限制），请点“在 YouTube 打开”。</b>`}}})}
+function go(d){const ok=vis();if(!ok.length)return;if(sh){play(ok[Math.floor(Math.random()*ok.length)]);return}let k=ok.indexOf(cur);k=k<0?0:(k+d+ok.length)%ok.length;play(ok[k])}
+fetch('songs.json?t='+Date.now()).then(r=>r.json()).then(d=>{S=d.songs;const gs=[...new Set(S.map(x=>x.g).filter(Boolean))].sort();
+const gf=document.getElementById('gf');gs.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;gf.appendChild(o)});
+document.getElementById('upd').innerHTML=`共 ${S.length} 首，歌单更新于 ${d.updated} · <a href="${d.playlist}" target=_blank>YouTube 播放列表</a>`;render()})
+.catch(()=>{document.getElementById('upd').textContent='歌单加载失败，请刷新重试'});
+</script><script src="https://www.youtube.com/iframe_api"></script></body></html>
