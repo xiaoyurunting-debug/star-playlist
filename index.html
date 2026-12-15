@@ -6,9 +6,9 @@ body{margin:0;font-family:system-ui,sans-serif;background:#12121c;color:#eee;dis
 .t{font-weight:600}.a{font-size:12px;color:#bbb}.g{font-size:11px;background:#444;border-radius:8px;padding:1px 6px;margin-left:6px}
 #pw{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}#pw iframe,#p{width:100%;height:100%;border:0}
 button,select{background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;margin-right:6px}
-select{background:#2d2d44}#n{color:#ddd;font-style:italic;line-height:1.5}a{color:#a29bfe}#upd{font-size:12px;color:#aaa}#um{display:none;background:#e17055}
+select{background:#2d2d44}#n{color:#ddd;font-style:italic;line-height:1.5}a{color:#a29bfe}#upd{font-size:12px;color:#aaa}
 </style></head><body><div id="l"></div><div id="r"><div id="pw"><div id="p"></div></div>
-<div><button id="prev">Previous</button><button id="next">Next</button><button id="sh">Shuffle: Off</button><button id="um">Click to play</button>
+<div><button id="prev">Previous</button><button id="next">Next</button><button id="sh">Shuffle: Off</button>
 <select id="gf"><option value="">All genres</option></select></div>
 <div id="upd">Loading the latest playlist…</div><h2 id="h" style="margin:0"></h2><div id="n"></div></div>
 <script>
@@ -20,7 +20,7 @@ const na=ready&&ytList.length&&ytIndex(i)<0;d.className='i'+(i===cur?' on':'')+(
 d.innerHTML=`<div class=t>${i+1}. ${x.t}${x.g?`<span class=g>${x.g}</span>`:''}</div><div class=a>${x.a}${na?' · not available in your region':''}</div>`;
 d.onclick=()=>pick(i);L.appendChild(d)});const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
 function show(i){const x=S[i];$('h').textContent=x.t+' — '+x.a;$('n').innerHTML=(x.n?'“'+x.n+'”<br>':'')+`<a href="https://youtu.be/${x.v}" target=_blank>Open in YouTube</a>`}
-function unmute(){try{pl.unMute();if(pl.getPlayerState()!==1)pl.playVideo()}catch(_){};$('um').style.display='none'}
+function unmute(){try{pl.unMute();if(pl.getPlayerState()!==1)pl.playVideo()}catch(_){}}
 function pick(i){const k=ytIndex(i);if(!ready)return;if(k<0){cur=i;render();show(i);$('n').innerHTML+=`<br><b style=color:#ff7675>This video isn't available in your region. Use “Open in YouTube”.</b>`;return}
  unmute();pl.playVideoAt(k)}
 function step(d){if(!ready)return;unmute();const g=$('gf').value;if(!g){d>0?pl.nextVideo():pl.previousVideo();return}
@@ -32,13 +32,13 @@ function sync(){let v=null;try{v=pl.getVideoData().video_id}catch(_){};if(!v)ret
 function start(){if(!apiReady||!dataLoaded||pl)return;
  pl=new YT.Player('p',{playerVars:{listType:'playlist',list:PL,autoplay:1,playsinline:1},events:{
   onReady:e=>{ready=true;try{e.target.setLoop(true)}catch(_){};ytList=e.target.getPlaylist()||[];render();e.target.playVideo();
-   setTimeout(()=>{try{ytList=pl.getPlaylist()||ytList;render();const s=pl.getPlayerState();if(s!==1&&s!==3)$('um').style.display='inline-block'}catch(_){}},3000)},
+   setTimeout(()=>{try{ytList=pl.getPlaylist()||ytList;render();}catch(_){}},3000)},
   onStateChange:e=>{if(!ytList.length){try{ytList=pl.getPlaylist()||[];render()}catch(_){}}sync();if(e.data===0&&$('gf').value)step(1)},
   onError:e=>{setTimeout(()=>{try{pl.nextVideo()}catch(_){}},2000)}}})}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('sh').onclick=function(){sh=!sh;this.textContent=sh?'Shuffle: On':'Shuffle: Off';try{pl.setShuffle(sh);pl.setLoop(true)}catch(_){}};
-$('um').onclick=unmute;$('gf').onchange=()=>{render();if(cur>=0&&!inFilter(cur))step(1)};
-document.addEventListener('pointerdown',()=>{if($('um').style.display==='inline-block')unmute()},{once:true});
+$('gf').onchange=()=>{render();if(cur>=0&&!inFilter(cur))step(1)};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,.i,a'))return;try{if(ready&&pl.getPlayerState()!==1)pl.playVideo()}catch(_){}},{once:true});
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;start()};
 fetch('songs.json?t='+Date.now()).then(r=>r.json()).then(d=>{S=d.songs;PL=(d.playlist.match(/list=([\w-]+)/)||[])[1];
 const gs=[...new Set(S.map(x=>x.g).filter(Boolean))].sort();gs.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;$('gf').appendChild(o)});
