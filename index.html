@@ -5,6 +5,7 @@ html,body{height:100%}body{margin:0;font-family:'Figtree',system-ui,-apple-syste
 #top{position:sticky;top:0;background:#12121c;z-index:2;padding:12px 14px;border-bottom:1px solid #333;display:flex;flex-direction:column;gap:8px}
 #newchip{background:#2d2d44;color:#ffd166;border:1px solid #ffd166;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;text-align:left}
 #newchip.on{background:#ffd166;color:#12121c}#newchip:disabled{opacity:.5;cursor:default}
+#nextup{font-size:13px;color:#aaa;text-align:center;margin-top:-2px}#nextup b{color:#ddd;font-weight:600}#nextup:empty{display:none}
 #add{display:block;text-align:center;background:#00b894;color:#fff;border-radius:8px;padding:8px 12px;font-size:15px;text-decoration:none;font-weight:600}
 .i{padding:10px 14px;border-bottom:1px solid #222;cursor:pointer}.i:hover{background:#1f1f30}.i.on{background:#3a2f6b}.i.na{opacity:.55}
 .t{font-weight:600}.a{font-size:13px;color:#bbb}.g{font-size:12px;background:#444;border-radius:8px;padding:1px 6px;margin-left:6px}
@@ -31,7 +32,7 @@ html,body{height:100%}body{margin:0;font-family:'Figtree',system-ui,-apple-syste
 button,select{font-family:inherit;background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer;margin-right:6px}
 select{background:#2d2d44}a{color:#a29bfe}#upd,#ver{font-size:13px;color:#aaa;flex:0 0 auto}#foot{display:flex;justify-content:space-between;gap:12px;flex:0 0 auto}#bar{flex:0 0 auto}
 @media (max-width:760px){body{flex-direction:column;height:auto;overflow:auto}#l{flex:none;width:100%;max-width:none;height:40vh}#r{height:auto;overflow:visible}#pw{flex:none;aspect-ratio:16/9;min-height:0}#card{max-height:none}}
-</style></head><body><div id="l"><div id="top"><a id="add" href="https://amazon.enterprise.slack.com/lists/T016W1SD0MA/F0CGVK7R11A" target="_blank">＋ Add your song</a>
+</style></head><body><div id="l"><div id="top"><a id="add" href="https://amazon.enterprise.slack.com/lists/T016W1SD0MA/F0CGVK7R11A" target="_blank">＋ Add your song</a><div id="nextup"></div>
 <div id="filters"><select id="gf"><option value="">All genres</option></select><button id="newchip" disabled>★ New this week</button><button id="favchip" disabled title="Tap ♡ on a song to add it to your favorites">♡ My favorites (0)</button></div></div><div id="list"></div></div>
 <div id="r"><div id="card"><div id="ch"><h2 id="h"></h2><button id="cfv" title="Add to favorites" aria-label="Add to favorites" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></button></div><div id="ar"></div><div id="n"></div><div id="warn"></div></div>
 <div id="pw"><div id="p"></div></div>
@@ -97,6 +98,9 @@ $('cfv').onclick=()=>{if(cur>=0&&S[cur])toggleFav(S[cur].v)};
 $('favchip').onclick=function(){if(!favOnly&&!FAV.size)return;favOnly=!favOnly;cur=-1;render();favUI();if(pl&&(!favOnly||FAV.size))loadFiltered(null)};
 $('newchip').onclick=function(){newOnly=!newOnly;this.classList.toggle('on',newOnly);cur=-1;render();if(pl)loadFiltered(null)};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,.i,a'))return;try{if(ready&&pl.getPlayerState()!==1)pl.playVideo()}catch(_){}},{once:true});
+(function(){const d=new Date();d.setHours(0,0,0,0);const k=(8-d.getDay())%7;
+ let t;if(k===0)t='today';else{d.setDate(d.getDate()+k);t=d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})}
+ $('nextup').innerHTML=`New songs join the player every Monday · next update: <b>${t}</b>`})();
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;start()};
 loadFav().then(()=>fetch('songs.json?t='+Date.now())).then(r=>r.json()).then(d=>{S=d.songs;PL=(d.playlist.match(/list=([\w-]+)/)||[])[1];
  const up=new Date((d.updated||'')+'T00:00:00');if(!isNaN(up)){const from=new Date(up);from.setDate(from.getDate()-7);
