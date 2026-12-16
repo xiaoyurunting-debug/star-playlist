@@ -1,0 +1,4 @@
+{
+  "note": "Files the STAR Player launcher (v1.1+) downloads for offline use. Add every new file the site uses here.",
+  "files": ["index.html", "songs.json"]
+}
