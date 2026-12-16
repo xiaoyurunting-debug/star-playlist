@@ -22,31 +22,48 @@ html,body{height:100%}body{margin:0;font-family:'Figtree',system-ui,-apple-syste
 #bar .tg{position:relative;width:40px;height:40px;border-radius:50%;background:transparent;color:#9a9ab0}#bar .tg:hover{color:#fff}
 #bar .tg.on{color:#a29bfe}#bar .tg.on::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#a29bfe}
 #bar .ic:focus-visible{outline:2px solid #a29bfe;outline-offset:2px}
-#filters{display:flex;gap:8px}#filters select{flex:1;min-width:0;margin:0}#filters #newchip{flex:none;margin:0}
+#filters{display:flex;flex-wrap:wrap;gap:8px}#filters select{flex:1 1 100%;min-width:0;margin:0}#filters select:disabled{opacity:.45;cursor:default}#filters #newchip,#filters #favchip{flex:1 1 0;margin:0;white-space:nowrap}
+#favchip{background:#2d2d44;color:#ff8fab;border:1px solid #ff8fab;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;text-align:left}#favchip.on{background:#ff8fab;color:#12121c}#favchip:disabled{opacity:.5;cursor:default}
+.i{position:relative;padding-right:48px}.fv{position:absolute;right:8px;top:8px;width:34px;height:34px;padding:0;margin:0;border-radius:50%;background:transparent;color:#77778c;display:inline-flex;align-items:center;justify-content:center}.fv:hover{color:#ff8fab;background:#2a2a3d}.fv.on{color:#ff4d79}
+#ch{display:flex;align-items:flex-start;gap:10px}#ch #h{flex:1;min-width:0}#cfv{flex:none;width:38px;height:38px;padding:0;margin:0;border-radius:50%;background:#2a2a3d;color:#9a9ab0;display:inline-flex;align-items:center;justify-content:center}#cfv:hover{color:#ff8fab}#cfv.on{color:#ff4d79}
+.empty{padding:24px 16px;color:#aaa;font-size:15px;line-height:1.5}
 .kw{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.kw span{font-size:12px;color:#cfcaff;background:#2a2846;border:1px solid #3d3a66;border-radius:999px;padding:1px 8px}
 button,select{font-family:inherit;background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer;margin-right:6px}
 select{background:#2d2d44}a{color:#a29bfe}#upd,#ver{font-size:13px;color:#aaa;flex:0 0 auto}#foot{display:flex;justify-content:space-between;gap:12px;flex:0 0 auto}#bar{flex:0 0 auto}
 @media (max-width:760px){body{flex-direction:column;height:auto;overflow:auto}#l{flex:none;width:100%;max-width:none;height:40vh}#r{height:auto;overflow:visible}#pw{flex:none;aspect-ratio:16/9;min-height:0}#card{max-height:none}}
 </style></head><body><div id="l"><div id="top"><a id="add" href="https://amazon.enterprise.slack.com/lists/T016W1SD0MA/F0CGVK7R11A" target="_blank">＋ Add your song</a>
-<div id="filters"><select id="gf"><option value="">All genres</option></select><button id="newchip" disabled>★ New this week</button></div></div><div id="list"></div></div>
-<div id="r"><div id="card"><h2 id="h"></h2><div id="ar"></div><div id="n"></div><div id="warn"></div></div>
+<div id="filters"><select id="gf"><option value="">All genres</option></select><button id="newchip" disabled>★ New this week</button><button id="favchip" disabled title="Tap ♡ on a song to add it to your favorites">♡ My favorites (0)</button></div></div><div id="list"></div></div>
+<div id="r"><div id="card"><div id="ch"><h2 id="h"></h2><button id="cfv" title="Add to favorites" aria-label="Add to favorites" aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg></button></div><div id="ar"></div><div id="n"></div><div id="warn"></div></div>
 <div id="pw"><div id="p"></div></div>
 <div id="bar"><button id="sh" class="ic tg" title="Shuffle: Off" aria-label="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button><button id="prev" class="ic big" title="Previous" aria-label="Previous"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button><button id="pp" class="ic play" title="Play" aria-label="Play"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path id="ppi" fill="currentColor" d="M8 5v14l11-7z"/></svg></button><button id="next" class="ic big" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button></div>
-<div id="foot"><div id="upd">Loading the latest playlist…</div><div id="ver">STAR Player v1.1</div></div></div>
+<div id="foot"><div id="upd">Loading the latest playlist…</div><div id="ver">STAR Player v1.2</div></div></div>
 <script>
-let S=[],PL='',cur=-1,pl=null,ready=false,sh=false,apiReady=false,dataLoaded=false,full=[],newOnly=false,NEW=new Set();
+let S=[],PL='',cur=-1,pl=null,ready=false,sh=false,apiReady=false,dataLoaded=false,full=[],newOnly=false,NEW=new Set(),favOnly=false,FAV=new Set(),apiOK=false;
+const HEART='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>',HOUT='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>';
 const L=document.getElementById('list'),$=id=>document.getElementById(id);
 const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function inFilter(i){const g=$('gf').value;return (!g||S[i].g===g)&&(!newOnly||NEW.has(i))}
-function filtered(){return !!$('gf').value||newOnly}
+function inFilter(i){if(favOnly)return FAV.has(S[i].v);const g=$('gf').value;return (!g||S[i].g===g)&&(!newOnly||NEW.has(i))}
+function filtered(){return favOnly||!!$('gf').value||newOnly}
 function curList(){try{return pl.getPlaylist()||[]}catch(_){return []}}
 function avail(i){return !full.length||full.includes(S[i].v)}
 function render(){L.innerHTML='';S.forEach((x,i)=>{if(!inFilter(i))return;const d=document.createElement('div');
 const na=ready&&!avail(i);d.className='i'+(i===cur?' on':'')+(na?' na':'');
 d.innerHTML=`<div class=t>${i+1}. ${esc(x.t)}${NEW.has(i)?'<span class=nw>NEW</span>':''}${x.g?`<span class=g>${esc(x.g)}</span>`:''}</div><div class=a>${esc(x.a)}${na?' · not available in your region':''}</div>${(x.k&&x.k.length)?`<div class=kw>${x.k.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}`;
-d.onclick=()=>pick(i);L.appendChild(d)});const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+const f=document.createElement('button');const on=FAV.has(x.v);f.className='fv'+(on?' on':'');f.innerHTML=on?HEART:HOUT;f.title=on?'Remove from favorites':'Add to favorites';f.setAttribute('aria-label',f.title);f.setAttribute('aria-pressed',on);f.onclick=e=>{e.stopPropagation();toggleFav(x.v)};d.appendChild(f);
+d.onclick=()=>pick(i);L.appendChild(d)});
+ if(favOnly&&!L.children.length)L.innerHTML='<div class=empty>No favorites yet. Tap ♡ next to a song to add it here.</div>';const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
 function show(i){const x=S[i];$('h').textContent=x.t;$('ar').textContent=x.a+(NEW.has(i)?'  ·  New this week':'');
- $('n').innerHTML=x.n?`<span class=q>“</span>${esc(x.n)}`:'';$('warn').textContent='';;document.title='▶ '+x.t+' — STAR Playlist'}
+ $('n').innerHTML=x.n?`<span class=q>“</span>${esc(x.n)}`:'';$('warn').textContent='';favUI();document.title='▶ '+x.t+' — STAR Playlist'}
+function favUI(){const n=FAV.size,c=$('favchip');c.textContent=(favOnly?'♥':'♡')+` My favorites (${n})`;c.disabled=!n&&!favOnly;
+ c.classList.toggle('on',favOnly);c.setAttribute('aria-pressed',favOnly);$('gf').disabled=favOnly;$('newchip').disabled=favOnly||!NEW.size;
+ const b=$('cfv');if(cur>=0&&S[cur]){const on=FAV.has(S[cur].v);b.innerHTML=on?HEART:HOUT;b.classList.toggle('on',on);b.title=on?'Remove from favorites':'Add to favorites';b.setAttribute('aria-label',b.title);b.setAttribute('aria-pressed',on)}}
+function saveFav(){const a=[...FAV];try{localStorage.setItem('starFav',JSON.stringify(a))}catch(_){}
+ if(apiOK)fetch('/api/favorites',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(a)}).catch(()=>{})}
+function loadFav(){let ls=[];try{ls=JSON.parse(localStorage.getItem('starFav')||'[]')}catch(_){}
+ return fetch('/api/favorites?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{apiOK=true;
+  if(!Array.isArray(a))a=[];if(!a.length&&ls.length){a=ls;FAV=new Set(a);saveFav()}else FAV=new Set(a)})
+ .catch(()=>{FAV=new Set(Array.isArray(ls)?ls:[])})}
+function toggleFav(v){FAV.has(v)?FAV.delete(v):FAV.add(v);saveFav();render();favUI()}
 function unmute(){try{pl.unMute()}catch(_){}}
 function applyModes(){setTimeout(()=>{try{pl.setLoop(true);pl.setShuffle(sh)}catch(_){}},1200)}
 function pick(i){if(!ready)return;if(!avail(i)){cur=i;render();show(i);$('warn').textContent="This video isn't available in your region, but you can still read why it was shared.";return}
@@ -76,14 +93,16 @@ $('pp').onclick=()=>{try{if(!pl)return;const s=pl.getPlayerState();if(s===1||s==
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('sh').onclick=function(){sh=!sh;this.classList.toggle('on',sh);this.title=sh?'Shuffle: On':'Shuffle: Off';this.setAttribute('aria-pressed',sh);try{pl.setShuffle(sh);pl.setLoop(true)}catch(_){}};
 $('gf').onchange=()=>{cur=-1;render();if(!pl)return;loadFiltered(null)};
+$('cfv').onclick=()=>{if(cur>=0&&S[cur])toggleFav(S[cur].v)};
+$('favchip').onclick=function(){if(!favOnly&&!FAV.size)return;favOnly=!favOnly;cur=-1;render();favUI();if(pl&&(!favOnly||FAV.size))loadFiltered(null)};
 $('newchip').onclick=function(){newOnly=!newOnly;this.classList.toggle('on',newOnly);cur=-1;render();if(pl)loadFiltered(null)};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,.i,a'))return;try{if(ready&&pl.getPlayerState()!==1)pl.playVideo()}catch(_){}},{once:true});
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;start()};
-fetch('songs.json?t='+Date.now()).then(r=>r.json()).then(d=>{S=d.songs;PL=(d.playlist.match(/list=([\w-]+)/)||[])[1];
+loadFav().then(()=>fetch('songs.json?t='+Date.now())).then(r=>r.json()).then(d=>{S=d.songs;PL=(d.playlist.match(/list=([\w-]+)/)||[])[1];
  const up=new Date((d.updated||'')+'T00:00:00');if(!isNaN(up)){const from=new Date(up);from.setDate(from.getDate()-7);
   S.forEach((x,i)=>{if(!x.d)return;const t=new Date(x.d+'T00:00:00');if(t>from&&t<=up)NEW.add(i)})}
  const c=$('newchip');if(NEW.size){c.disabled=false;c.textContent=`★ New this week (${NEW.size})`}else{c.textContent='★ No new songs this week'}
  const gs=[...new Set(S.map(x=>x.g).filter(Boolean))].sort();gs.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;$('gf').appendChild(o)});
- $('upd').innerHTML=`${S.length} songs · updated ${esc(d.updated)} · <a href="${d.playlist}" target=_blank>YouTube playlist</a>`;cur=0;render();show(0);dataLoaded=true;start()})
+ $('upd').innerHTML=`${S.length} songs · updated ${esc(d.updated)} · <a href="${d.playlist}" target=_blank>YouTube playlist</a>`;FAV=new Set([...FAV].filter(v=>S.some(x=>x.v===v)));cur=0;render();show(0);favUI();dataLoaded=true;start()})
 .catch(()=>{$('upd').textContent='Could not load the playlist. Please refresh.'});
 </script><script src="https://www.youtube.com/iframe_api"></script></body></html>
