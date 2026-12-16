@@ -46,12 +46,12 @@ function inFilter(i){if(favOnly)return FAV.has(S[i].v);const g=$('gf').value;ret
 function filtered(){return favOnly||!!$('gf').value||newOnly}
 function curList(){try{return pl.getPlaylist()||[]}catch(_){return []}}
 function avail(i){return !full.length||full.includes(S[i].v)}
-function render(){L.innerHTML='';S.forEach((x,i)=>{if(!inFilter(i))return;const d=document.createElement('div');
+function render(keep){const box=$('l'),st=box.scrollTop;L.innerHTML='';S.forEach((x,i)=>{if(!inFilter(i))return;const d=document.createElement('div');
 const na=ready&&!avail(i);d.className='i'+(i===cur?' on':'')+(na?' na':'');
 d.innerHTML=`<div class=t>${i+1}. ${esc(x.t)}${NEW.has(i)?'<span class=nw>NEW</span>':''}${x.g?`<span class=g>${esc(x.g)}</span>`:''}</div><div class=a>${esc(x.a)}${na?' · not available in your region':''}</div>${(x.k&&x.k.length)?`<div class=kw>${x.k.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}`;
 const f=document.createElement('button');const on=FAV.has(x.v);f.className='fv'+(on?' on':'');f.innerHTML=on?HEART:HOUT;f.title=on?'Remove from favorites':'Add to favorites';f.setAttribute('aria-label',f.title);f.setAttribute('aria-pressed',on);f.onclick=e=>{e.stopPropagation();toggleFav(x.v)};d.appendChild(f);
 d.onclick=()=>pick(i);L.appendChild(d)});
- if(favOnly&&!L.children.length)L.innerHTML='<div class=empty>No favorites yet. Tap ♡ next to a song to add it here.</div>';const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
+ if(favOnly&&!L.children.length)L.innerHTML='<div class=empty>No favorites yet. Tap ♡ next to a song to add it here.</div>';if(keep){box.scrollTop=st;return}const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
 function show(i){const x=S[i];$('h').textContent=x.t;$('ar').textContent=x.a+(NEW.has(i)?'  ·  New this week':'');
  $('n').innerHTML=x.n?`<span class=q>“</span>${esc(x.n)}`:'';$('warn').textContent='';favUI();document.title='▶ '+x.t+' — STAR Playlist'}
 function favUI(){const n=FAV.size,c=$('favchip');c.textContent=(favOnly?'♥':'♡')+` My favorites (${n})`;c.disabled=!n&&!favOnly;
@@ -63,7 +63,7 @@ function loadFav(){let ls=[];try{ls=JSON.parse(localStorage.getItem('starFav')||
  return fetch('/api/favorites?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(a=>{apiOK=true;
   if(!Array.isArray(a))a=[];if(!a.length&&ls.length){a=ls;FAV=new Set(a);saveFav()}else FAV=new Set(a)})
  .catch(()=>{FAV=new Set(Array.isArray(ls)?ls:[])})}
-function toggleFav(v){FAV.has(v)?FAV.delete(v):FAV.add(v);saveFav();render();favUI()}
+function toggleFav(v){FAV.has(v)?FAV.delete(v):FAV.add(v);saveFav();render(true);favUI()}
 function unmute(){try{pl.unMute()}catch(_){}}
 function applyModes(){setTimeout(()=>{try{pl.setLoop(true);pl.setShuffle(sh)}catch(_){}},1200)}
 function pick(i){if(!ready)return;if(!avail(i)){cur=i;render();show(i);$('warn').textContent="This video isn't available in your region, but you can still read why it was shared.";return}
