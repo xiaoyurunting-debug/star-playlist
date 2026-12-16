@@ -18,6 +18,7 @@ html,body{height:100%}body{margin:0;font-family:'Figtree',system-ui,-apple-syste
 #bar{display:flex;justify-content:center;align-items:center;gap:18px;align-self:center;padding:4px 0}
 #bar .ic{margin:0;padding:0;border:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,background .15s,color .15s}
 #bar .big{width:48px;height:48px;border-radius:50%;background:#2a2a3d;color:#fff}#bar .big:hover{background:#3a3a55;transform:scale(1.06)}#bar .big:active{transform:scale(.95)}
+#bar .play{width:60px;height:60px;border-radius:50%;background:#a29bfe;color:#14142a}#bar .play:hover{background:#b8b2ff;transform:scale(1.06)}#bar .play:active{transform:scale(.95)}
 #bar .tg{position:relative;width:40px;height:40px;border-radius:50%;background:transparent;color:#9a9ab0}#bar .tg:hover{color:#fff}
 #bar .tg.on{color:#a29bfe}#bar .tg.on::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#a29bfe}
 #bar .ic:focus-visible{outline:2px solid #a29bfe;outline-offset:2px}
@@ -30,7 +31,7 @@ select{background:#2d2d44}a{color:#a29bfe}#upd,#ver{font-size:13px;color:#aaa;fl
 <div id="filters"><select id="gf"><option value="">All genres</option></select><button id="newchip" disabled>★ New this week</button></div></div><div id="list"></div></div>
 <div id="r"><div id="card"><h2 id="h"></h2><div id="ar"></div><div id="n"></div><div id="warn"></div></div>
 <div id="pw"><div id="p"></div></div>
-<div id="bar"><button id="sh" class="ic tg" title="Shuffle: Off" aria-label="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button><button id="prev" class="ic big" title="Previous" aria-label="Previous"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button><button id="next" class="ic big" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button></div>
+<div id="bar"><button id="sh" class="ic tg" title="Shuffle: Off" aria-label="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button><button id="prev" class="ic big" title="Previous" aria-label="Previous"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button><button id="pp" class="ic play" title="Play" aria-label="Play"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path id="ppi" fill="currentColor" d="M8 5v14l11-7z"/></svg></button><button id="next" class="ic big" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button></div>
 <div id="foot"><div id="upd">Loading the latest playlist…</div><div id="ver">STAR Player v1.1</div></div></div>
 <script>
 let S=[],PL='',cur=-1,pl=null,ready=false,sh=false,apiReady=false,dataLoaded=false,full=[],newOnly=false,NEW=new Set();
@@ -67,9 +68,11 @@ function makePlayer(v){ready=false;try{if(pl)pl.destroy()}catch(_){}
  const opts={playerVars:pv,events:{
   onReady:e=>{ready=true;if(!full.length&&!v.first)full=e.target.getPlaylist()||[];render();e.target.playVideo();if(sh)applyModes();
    setTimeout(()=>{try{if(!full.length&&!v.first){full=pl.getPlaylist()||[];render()}}catch(_){}},3000)},
-  onStateChange:e=>{if(!full.length&&!v.first){try{full=pl.getPlaylist()||[];if(full.length)render()}catch(_){}}if(e.data===1)sync()},
+  onStateChange:e=>{if(!full.length&&!v.first){try{full=pl.getPlaylist()||[];if(full.length)render()}catch(_){}}if(e.data===1)sync();setPP(e.data)},
   onError:e=>{setTimeout(()=>{try{pl.nextVideo()}catch(_){}},2000)}}};if(vid)opts.videoId=vid;pl=new YT.Player('p',opts)}
 function start(){if(!apiReady||!dataLoaded||pl)return;makePlayer({list:PL})}
+function setPP(s){const on=s===1||s===3;$('ppi').setAttribute('d',on?'M6 19h4V5H6v14zm8-14v14h4V5h-4z':'M8 5v14l11-7z');const l=on?'Pause':'Play';$('pp').title=l;$('pp').setAttribute('aria-label',l)}
+$('pp').onclick=()=>{try{if(!pl)return;const s=pl.getPlayerState();if(s===1||s===3)pl.pauseVideo();else pl.playVideo()}catch(_){}};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('sh').onclick=function(){sh=!sh;this.classList.toggle('on',sh);this.title=sh?'Shuffle: On':'Shuffle: Off';this.setAttribute('aria-pressed',sh);try{pl.setShuffle(sh);pl.setLoop(true)}catch(_){}};
 $('gf').onchange=()=>{cur=-1;render();if(!pl)return;loadFiltered(null)};
