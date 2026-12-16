@@ -1,34 +1,58 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="strict-origin-when-cross-origin"><title>STAR Playlist</title><style>
-body{margin:0;font-family:system-ui,sans-serif;background:#12121c;color:#eee;display:flex;flex-wrap:wrap;min-height:100vh}
-#l{flex:1 1 320px;max-height:100vh;overflow:auto;border-right:1px solid #333}#r{flex:2 1 480px;padding:20px;display:flex;flex-direction:column;gap:12px}
+<meta name="referrer" content="strict-origin-when-cross-origin"><title>STAR Playlist</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+html,body{height:100%}body{margin:0;font-family:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;background:#12121c;color:#eee;display:flex;height:100vh;overflow:hidden}
+#l{flex:0 0 34%;min-width:280px;max-width:480px;height:100vh;overflow:auto;border-right:1px solid #333}#r{flex:1 1 auto;min-width:0;height:100vh;box-sizing:border-box;padding:16px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+#top{position:sticky;top:0;background:#12121c;z-index:2;padding:12px 14px;border-bottom:1px solid #333;display:flex;flex-direction:column;gap:8px}
+#newchip{background:#2d2d44;color:#ffd166;border:1px solid #ffd166;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;text-align:left}
+#newchip.on{background:#ffd166;color:#12121c}#newchip:disabled{opacity:.5;cursor:default}
+#add{display:block;text-align:center;background:#00b894;color:#fff;border-radius:8px;padding:8px 12px;font-size:15px;text-decoration:none;font-weight:600}
 .i{padding:10px 14px;border-bottom:1px solid #222;cursor:pointer}.i:hover{background:#1f1f30}.i.on{background:#3a2f6b}.i.na{opacity:.55}
-.t{font-weight:600}.a{font-size:12px;color:#bbb}.g{font-size:11px;background:#444;border-radius:8px;padding:1px 6px;margin-left:6px}
-#pw{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}#pw iframe,#p{width:100%;height:100%;border:0}
-button,select{background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;margin-right:6px}
-select{background:#2d2d44}#n{color:#ddd;font-style:italic;line-height:1.5}a{color:#a29bfe}#upd{font-size:12px;color:#aaa}
-</style></head><body><div id="l"></div><div id="r"><div id="pw"><div id="p"></div></div>
-<div><button id="prev">Previous</button><button id="next">Next</button><button id="sh">Shuffle: Off</button>
-<select id="gf"><option value="">All genres</option></select></div>
-<div id="upd">Loading the latest playlist…</div><h2 id="h" style="margin:0"></h2><div id="n"></div></div>
+.t{font-weight:600}.a{font-size:13px;color:#bbb}.g{font-size:12px;background:#444;border-radius:8px;padding:1px 6px;margin-left:6px}
+.nw{font-size:12px;background:#ffd166;color:#12121c;border-radius:8px;padding:1px 6px;margin-left:6px;font-weight:700}
+#pw{flex:1 1 auto;min-height:160px;width:100%;background:#000;border-radius:10px;overflow:hidden}#pw iframe,#p{width:100%;height:100%;border:0}
+#card{flex:0 0 auto;max-height:32vh;overflow:auto;background:#1e1e30;border-left:4px solid #a29bfe;border-radius:10px;padding:14px 20px}
+#h{margin:0;font-size:23px}#ar{color:#bbb;font-size:15px;margin-top:2px}
+#n{font-size:20px;line-height:1.55;color:#fff;margin:12px 0 8px}#n:empty{display:none}
+#n .q{color:#a29bfe;font-size:29px;line-height:0;vertical-align:-8px;margin-right:4px}
+#warn{color:#ff7675;font-size:15px}#warn:empty{display:none}
+#bar{display:flex;justify-content:center;align-items:center;gap:18px;align-self:center;padding:4px 0}
+#bar .ic{margin:0;padding:0;border:0;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s,background .15s,color .15s}
+#bar .big{width:48px;height:48px;border-radius:50%;background:#2a2a3d;color:#fff}#bar .big:hover{background:#3a3a55;transform:scale(1.06)}#bar .big:active{transform:scale(.95)}
+#bar .tg{position:relative;width:40px;height:40px;border-radius:50%;background:transparent;color:#9a9ab0}#bar .tg:hover{color:#fff}
+#bar .tg.on{color:#a29bfe}#bar .tg.on::after{content:"";position:absolute;bottom:2px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#a29bfe}
+#bar .ic:focus-visible{outline:2px solid #a29bfe;outline-offset:2px}
+#filters{display:flex;gap:8px}#filters select{flex:1;min-width:0;margin:0}#filters #newchip{flex:none;margin:0}
+.kw{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.kw span{font-size:12px;color:#cfcaff;background:#2a2846;border:1px solid #3d3a66;border-radius:999px;padding:1px 8px}
+button,select{font-family:inherit;background:#6c5ce7;color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:15px;cursor:pointer;margin-right:6px}
+select{background:#2d2d44}a{color:#a29bfe}#upd,#ver{font-size:13px;color:#aaa;flex:0 0 auto}#foot{display:flex;justify-content:space-between;gap:12px;flex:0 0 auto}#bar{flex:0 0 auto}
+@media (max-width:760px){body{flex-direction:column;height:auto;overflow:auto}#l{flex:none;width:100%;max-width:none;height:40vh}#r{height:auto;overflow:visible}#pw{flex:none;aspect-ratio:16/9;min-height:0}#card{max-height:none}}
+</style></head><body><div id="l"><div id="top"><a id="add" href="https://amazon.enterprise.slack.com/lists/T016W1SD0MA/F0CGVK7R11A" target="_blank">＋ Add your song</a>
+<div id="filters"><select id="gf"><option value="">All genres</option></select><button id="newchip" disabled>★ New this week</button></div></div><div id="list"></div></div>
+<div id="r"><div id="card"><h2 id="h"></h2><div id="ar"></div><div id="n"></div><div id="warn"></div></div>
+<div id="pw"><div id="p"></div></div>
+<div id="bar"><button id="sh" class="ic tg" title="Shuffle: Off" aria-label="Shuffle" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z"/></svg></button><button id="prev" class="ic big" title="Previous" aria-label="Previous"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button><button id="next" class="ic big" title="Next" aria-label="Next"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg></button></div>
+<div id="foot"><div id="upd">Loading the latest playlist…</div><div id="ver">STAR Player v1.1</div></div></div>
 <script>
-let S=[],PL='',cur=-1,pl=null,ready=false,sh=false,apiReady=false,dataLoaded=false,full=[];const L=document.getElementById('l'),$=id=>document.getElementById(id);
-function inFilter(i){const g=$('gf').value;return !g||S[i].g===g}
+let S=[],PL='',cur=-1,pl=null,ready=false,sh=false,apiReady=false,dataLoaded=false,full=[],newOnly=false,NEW=new Set();
+const L=document.getElementById('list'),$=id=>document.getElementById(id);
+const esc=s=>String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function inFilter(i){const g=$('gf').value;return (!g||S[i].g===g)&&(!newOnly||NEW.has(i))}
+function filtered(){return !!$('gf').value||newOnly}
 function curList(){try{return pl.getPlaylist()||[]}catch(_){return []}}
 function avail(i){return !full.length||full.includes(S[i].v)}
 function render(){L.innerHTML='';S.forEach((x,i)=>{if(!inFilter(i))return;const d=document.createElement('div');
 const na=ready&&!avail(i);d.className='i'+(i===cur?' on':'')+(na?' na':'');
-d.innerHTML=`<div class=t>${i+1}. ${x.t}${x.g?`<span class=g>${x.g}</span>`:''}</div><div class=a>${x.a}${na?' · not available in your region':''}</div>`;
+d.innerHTML=`<div class=t>${i+1}. ${esc(x.t)}${NEW.has(i)?'<span class=nw>NEW</span>':''}${x.g?`<span class=g>${esc(x.g)}</span>`:''}</div><div class=a>${esc(x.a)}${na?' · not available in your region':''}</div>${(x.k&&x.k.length)?`<div class=kw>${x.k.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}`;
 d.onclick=()=>pick(i);L.appendChild(d)});const on=L.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'})}
-function show(i){const x=S[i];$('h').textContent=x.t+' — '+x.a;$('n').innerHTML=(x.n?'“'+x.n+'”<br>':'')+`<a href="https://youtu.be/${x.v}" target=_blank>Open in YouTube</a>`}
+function show(i){const x=S[i];$('h').textContent=x.t;$('ar').textContent=x.a+(NEW.has(i)?'  ·  New this week':'');
+ $('n').innerHTML=x.n?`<span class=q>“</span>${esc(x.n)}`:'';$('warn').textContent='';;document.title='▶ '+x.t+' — STAR Playlist'}
 function unmute(){try{pl.unMute()}catch(_){}}
 function applyModes(){setTimeout(()=>{try{pl.setLoop(true);pl.setShuffle(sh)}catch(_){}},1200)}
-function pick(i){if(!ready)return;if(!avail(i)){cur=i;render();show(i);$('n').innerHTML+=`<br><b style=color:#ff7675>This video isn't available in your region. Use “Open in YouTube”.</b>`;return}
+function pick(i){if(!ready)return;if(!avail(i)){cur=i;render();show(i);$('warn').textContent="This video isn't available in your region, but you can still read why it was shared.";return}
  unmute();const k=curList().indexOf(S[i].v);if(k>=0){pl.playVideoAt(k);return}
  loadFiltered(S[i].v)}
-function loadFiltered(startV){if(!pl)return;
- const g=$('gf').value;let vars;
- if(!g){vars={list:PL}}
+function loadFiltered(startV){if(!pl)return;let vars;
+ if(!filtered()){vars={list:PL}}
  else{const ids=S.filter((x,i)=>inFilter(i)&&avail(i)).map(x=>x.v);if(!ids.length)return;
   let idx=startV?ids.indexOf(startV):0;if(idx<0)idx=0;const ord=ids.slice(idx).concat(ids.slice(0,idx));
   vars={playlist:ord.join(','),first:ord[0]}}
@@ -43,16 +67,20 @@ function makePlayer(v){ready=false;try{if(pl)pl.destroy()}catch(_){}
  const opts={playerVars:pv,events:{
   onReady:e=>{ready=true;if(!full.length&&!v.first)full=e.target.getPlaylist()||[];render();e.target.playVideo();if(sh)applyModes();
    setTimeout(()=>{try{if(!full.length&&!v.first){full=pl.getPlaylist()||[];render()}}catch(_){}},3000)},
-  onStateChange:e=>{if(!full.length&&!v.first){try{full=pl.getPlaylist()||[];if(full.length)render()}catch(_){}}sync()},
+  onStateChange:e=>{if(!full.length&&!v.first){try{full=pl.getPlaylist()||[];if(full.length)render()}catch(_){}}if(e.data===1)sync()},
   onError:e=>{setTimeout(()=>{try{pl.nextVideo()}catch(_){}},2000)}}};if(vid)opts.videoId=vid;pl=new YT.Player('p',opts)}
 function start(){if(!apiReady||!dataLoaded||pl)return;makePlayer({list:PL})}
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
-$('sh').onclick=function(){sh=!sh;this.textContent=sh?'Shuffle: On':'Shuffle: Off';try{pl.setShuffle(sh);pl.setLoop(true)}catch(_){}};
+$('sh').onclick=function(){sh=!sh;this.classList.toggle('on',sh);this.title=sh?'Shuffle: On':'Shuffle: Off';this.setAttribute('aria-pressed',sh);try{pl.setShuffle(sh);pl.setLoop(true)}catch(_){}};
 $('gf').onchange=()=>{cur=-1;render();if(!pl)return;loadFiltered(null)};
+$('newchip').onclick=function(){newOnly=!newOnly;this.classList.toggle('on',newOnly);cur=-1;render();if(pl)loadFiltered(null)};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button,select,.i,a'))return;try{if(ready&&pl.getPlayerState()!==1)pl.playVideo()}catch(_){}},{once:true});
 window.onYouTubeIframeAPIReady=()=>{apiReady=true;start()};
 fetch('songs.json?t='+Date.now()).then(r=>r.json()).then(d=>{S=d.songs;PL=(d.playlist.match(/list=([\w-]+)/)||[])[1];
-const gs=[...new Set(S.map(x=>x.g).filter(Boolean))].sort();gs.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;$('gf').appendChild(o)});
-$('upd').innerHTML=`${S.length} songs · updated ${d.updated} · <a href="${d.playlist}" target=_blank>YouTube playlist</a>`;cur=0;render();show(0);dataLoaded=true;start()})
+ const up=new Date((d.updated||'')+'T00:00:00');if(!isNaN(up)){const from=new Date(up);from.setDate(from.getDate()-7);
+  S.forEach((x,i)=>{if(!x.d)return;const t=new Date(x.d+'T00:00:00');if(t>from&&t<=up)NEW.add(i)})}
+ const c=$('newchip');if(NEW.size){c.disabled=false;c.textContent=`★ New this week (${NEW.size})`}else{c.textContent='★ No new songs this week'}
+ const gs=[...new Set(S.map(x=>x.g).filter(Boolean))].sort();gs.forEach(g=>{const o=document.createElement('option');o.value=o.textContent=g;$('gf').appendChild(o)});
+ $('upd').innerHTML=`${S.length} songs · updated ${esc(d.updated)} · <a href="${d.playlist}" target=_blank>YouTube playlist</a>`;cur=0;render();show(0);dataLoaded=true;start()})
 .catch(()=>{$('upd').textContent='Could not load the playlist. Please refresh.'});
 </script><script src="https://www.youtube.com/iframe_api"></script></body></html>
